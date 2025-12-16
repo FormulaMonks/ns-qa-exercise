@@ -1,0 +1,12 @@
+{
+  "name": "simplebanking-backend",
+  "version": "1.0.0",
+  "description": "SimpleBanking Backend API",
+  "dependencies": {
+    "swagger-ui-dist": "^5.17.14",
+    "nodemon": "^3.1.7"
+  },
+  "scripts": {
+    "setup-swagger": "mkdir -p swagger-ui && cp -r node_modules/swagger-ui-dist/* swagger-ui/"
+  }
+}

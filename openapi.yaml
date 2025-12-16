@@ -1,0 +1,183 @@
+openapi: 3.0.0
+info:
+  title: SimpleBanking API
+  version: 1.0.0
+  description: Banking API for QA Testing Exercise
+
+servers:
+  - url: http://localhost:8080/api
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      responses:
+        '200':
+          description: Service is healthy
+
+  /auth/login:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      summary: User logout
+      responses:
+        '200':
+          description: Logout successful
+
+  /accounts:
+    get:
+      summary: Get user accounts
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of accounts
+        '401':
+          description: Unauthorized
+
+  /accounts/{id}:
+    get:
+      summary: Get account by ID
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Account details
+        '403':
+          description: Forbidden
+        '404':
+          description: Account not found
+
+  /transfers:
+    post:
+      summary: Create money transfer
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fromAccountId:
+                  type: string
+                  format: uuid
+                toAccountId:
+                  type: string
+                  format: uuid
+                amount:
+                  type: number
+                  format: double
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Transfer created
+        '400':
+          description: Bad request
+
+  /deposits:
+    post:
+      summary: Create deposit
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accountId:
+                  type: string
+                  format: uuid
+                amount:
+                  type: number
+                  format: double
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Deposit created
+
+  /withdrawals:
+    post:
+      summary: Create withdrawal
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accountId:
+                  type: string
+                  format: uuid
+                amount:
+                  type: number
+                  format: double
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Withdrawal created
+
+  /transactions:
+    get:
+      summary: Get transactions
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: accountId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of transactions
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session_token

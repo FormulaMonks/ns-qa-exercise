@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:18.1-alpine
+    container_name: simplebanking-postgres
+    environment:
+      POSTGRES_DB: simplebanking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - simplebanking-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simplebanking-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+    container_name: simplebanking-backend
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/simplebanking?sslmode=disable
+      SESSION_SECRET: dev-secret-key-change-in-production
+      SESSION_TIMEOUT_MINUTES: "15"
+      GIN_MODE: debug
+      PORT: "8080"
+      CORS_ORIGIN: http://localhost:3000
+      LOG_LEVEL: DEBUG
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - simplebanking-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: simplebanking-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - simplebanking-network
+
+volumes:
+  simplebanking-postgres-data:
+
+networks:
+  simplebanking-network:
+    name: simplebanking-network
+    driver: bridge

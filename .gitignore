@@ -1,0 +1,17 @@
+*.log
+.env
+.DS_Store
+node_modules/
+dist/
+build/
+coverage/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+temp/
+playwright-report/
+test-results/

@@ -1,0 +1,15 @@
+{
+  "name": "simplebanking-tests",
+  "version": "1.0.0",
+  "description": "E2E tests for SimpleBanking QA Exercise",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.9.0"
+  }
+}
